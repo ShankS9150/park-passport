@@ -5,7 +5,12 @@ import {ERC721} from "@openzeppelin/contracts/token/ERC721/ERC721.sol";
 import {Ownable} from "@openzeppelin/contracts/access/Ownable.sol";
 
 contract ParkPassport is ERC721, Ownable {
-    struct Park { string name; int32 latE6; int32 lonE6; bool exists; }
+    struct Park {
+        string name;
+        int32 latE6;
+        int32 lonE6;
+        bool exists;
+    }
 
     mapping(uint256 => Park) public parks;
     mapping(address => mapping(uint256 => bool)) public stamped;
