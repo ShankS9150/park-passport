@@ -2,6 +2,8 @@ from dotenv import load_dotenv
 load_dotenv()
 
 import json, os
+import time
+from requests.exceptions import HTTPError
 import pandas as pd
 import geopandas as gpd
 from web3 import Web3
@@ -14,10 +16,24 @@ os.makedirs("data", exist_ok=True)
 STATE = "data/state.json"   # remembers the last block scanned
 STEP = 10                   # Alchemy free tier allows only a small block range per request
 
+def get_logs_with_retry(event, frm, to, tries=6):
+    for i in range(tries):
+        try:
+            return event.get_logs(from_block=frm, to_block=to)
+        except HTTPError as err:
+            rate_limited = err.response is not None and err.response.status_code == 429
+            if rate_limited and i < tries - 1:
+                wait = 2 ** i  # 1, 2, 4, 8, 16 seconds
+                print(f"  Rate limited, retrying in {wait}s...")
+                time.sleep(wait)
+                continue
+            raise
+
 def fetch(event, start, end, step=STEP):
     logs = []
     for b in range(start, end + 1, step):
-        logs += event.get_logs(from_block=b, to_block=min(b + step - 1, end))
+        logs += get_logs_with_retry(event, b, min(b + step - 1, end))
+        time.sleep(0.1)  # stay under the free plan's requests-per-second limit
     return logs
 
 def append(new, path):
