@@ -2,7 +2,7 @@
 
 An ERC-721 contract on Ethereum Sepolia that mints a "passport stamp" NFT when a wallet checks in at a Texas state park, plus an incremental Python indexer that turns on-chain events into Parquet and GeoJSON for mapping.
 
-![Park stamps map](images/park_map2.png)
+![Park stamps map](images/park_map.png)
 
 **Contract:** [View on Sepolia Etherscan](https://sepolia.etherscan.io/address/0xc44e72b3bc61da5a234aa37c2fb27cd7a224f346)
 
